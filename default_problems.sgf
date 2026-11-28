@@ -1,6 +1,37 @@
-(;GM[1]FF[4]CA[UTF-8]AP[GoTsumegoLibrary]SZ[13]GN[【必須】[中級（4〜7級）\]どこを狙うか]
-C[HINTS:{"hint":"","branchHints":{"Ⓐ":"まとめて欠け眼。","Ⓑ":"","Ⓒ":"","Ⓓ":""}}]
-AB[la][kb][kc][jc][ic][id][ie][jf][jg][jh][kh][lh][lj][mf]
-AW[lb][lc][mc][kd][jd][le][me][kf][kg][lg][mh]
-;B[ld];W[md];B[je];W[ke];B[mg];W[lf];B[mg]
+(;GM[1]FF[4]CA[UTF-8]AP[GoTsumegoLibrary]SZ[9]GN[【必須】必須・基本死活 第1問（二眼を作る）]
+AB[ab][bb][ca]
+AW[ea][eb][cc][bc][ac][dc][ec]
+;B[ba]
+)
+
+(;GM[1]FF[4]CA[UTF-8]AP[GoTsumegoLibrary]SZ[13]GN[【必須】[上級（1〜3級）\]５手の読み]
+C[HINTS:{"hint":"","branchHints":{"Ⓐ":"急所とダメヅマリ。","Ⓑ":"","Ⓒ":"","Ⓓ":""}}]
+AB[lb][kb][kc][ic][hb][hd][he][if][hg][jg][jh][kh][lh][mh]
+AW[mc][lc][ld][jd][je][jf][kg][lg][mg]
+;B[me];W[le];B[kd];W[ke];B[lf]
+)
+
+(;GM[1]FF[4]CA[UTF-8]AP[GoTsumegoLibrary]SZ[13]GN[【必須】[初級（8〜10級）\]オイオトシのいろいろな形]
+C[HINTS:{"hint":"","branchHints":{"Ⓐ":"実践では見逃してしまうかもしれない。","Ⓑ":"","Ⓒ":"","Ⓓ":""}}]
+AB[kb][kc][gb][ga][fc][eb][hc][hd][id][jd]
+AW[lb][ld][kd][ke][if][ge][ka][jb][jc][ic][hb][ha][gc][gd]
+;B[ia];W[lc];B[ib]
+)
+
+(;GM[1]FF[4]CA[UTF-8]AP[GoTsumegoLibrary]SZ[19]GN[【必須】[初級（8〜10級）\]自作詰碁 4]
+AB[qf][qe][qd][rf][rg][sg][rc]
+AW[rb][qb][qc][oc][pd][pe][pf][qg][qh][rh]
+;B[se];W[rd];B[sc]
+)
+
+(;GM[1]FF[4]CA[UTF-8]AP[GoTsumegoLibrary]SZ[9]GN[【必須】必須・基本死活 第2問（急所の一撃・三目中手）]
+AB[da][db][dc][cc][bc][ac]
+AW[aa][ca][ab][bb][cb]
+;B[ba]
+)
+
+(;GM[1]FF[4]CA[UTF-8]AP[GoTsumegoLibrary]SZ[13]GN[【必須】必須・手筋 第3問（ウッテガエシの基本）]
+AB[ja][ib][fc][ec][gd][hd][id][jd][jc][je]
+AW[lb][kb][jb][kc][kd][kf][lf][jg][if][gf][fe][fd][gc][hc][ic][ha]
+;B[gb];W[hb];B[ga];W[ia];B[ib]
 )
