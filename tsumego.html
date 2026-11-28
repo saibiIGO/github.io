@@ -2398,6 +2398,11 @@ createBoardSize.addEventListener('change', () => {
             }
         }
 
+                function splitMultiGameSgf(text) {
+            if (!text) return [];
+            const parts = text.split(/(?=\(\s*;)/g).map(s => s.trim()).filter(s => s.startsWith("("));
+            return parts.length > 0 ? parts : [text];
+        }
         async function loadFromCustomOrDefaultPath(customUrl) {
             const savedCustom = localStorage.getItem(CUSTOM_SGF_PATH_KEY); const targetUrl = customUrl || ((savedCustom && savedCustom.startsWith("http")) ? savedCustom : "./default_problems.sgf");
             if (window.location.protocol === 'file:' && !targetUrl.startsWith('http')) {
