@@ -1841,15 +1841,7 @@ createBoardSize.addEventListener('change', () => {
                 renderLibraryList();
                 return;
             }
-            // すでに保存庫に問題が登録されている場合（先生端末など）は、勝手に上書きしない
-            const hasSavedProblems = localStorage.getItem(STORAGE_KEY);
-            if (hasSavedProblems && library && library.length > 0 && !localStorage.getItem(CUSTOM_SGF_PATH_KEY)) {
-                startProblem(library.at(0));
-                renderLibraryList();
-                if (typeof renderStudentProblemGrid === 'function') renderStudentProblemGrid();
-                if (typeof updatePathInfoDisplay === 'function') updatePathInfoDisplay();
-                return;
-            }
+            // ネット公開版（http/https）では、常に最新の ./default_problems.sgf を自動取得して同期する
 
             // まず保存庫または初期盤面をすぐ描画しておく（読み込み待ちで真っ白になるのを防ぐ）
             if (library && library.length > 0) startProblem(library.at(0));
@@ -2407,7 +2399,7 @@ createBoardSize.addEventListener('change', () => {
         }
 
         async function loadFromCustomOrDefaultPath(customUrl) {
-            const targetUrl = customUrl || localStorage.getItem(CUSTOM_SGF_PATH_KEY) || "./default_problems.sgf";
+            const savedCustom = localStorage.getItem(CUSTOM_SGF_PATH_KEY); const targetUrl = customUrl || ((savedCustom && savedCustom.startsWith("http")) ? savedCustom : "./default_problems.sgf");
             if (window.location.protocol === 'file:' && !targetUrl.startsWith('http')) {
                 updatePathInfoDisplay();
                 return;
