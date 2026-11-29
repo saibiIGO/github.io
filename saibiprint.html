@@ -729,7 +729,7 @@ function getDefaultDiagramComment(game, range) {
         if (item.ai.winText) sub.push(`勝率:${item.ai.winText.replace(/\s+/g, "")}`);
         if (item.ai.scoreText) sub.push(`目差:${item.ai.scoreText}`);
         if (item.ai.bestText) sub.push(`最善:${item.ai.bestText}`);
-        if (sub.length > 0) line += `\n └ ${sub.join(" ")}`;
+        if (sub.length > 0) line += ` (${sub.join(" ")})`;
         return line;
     });
     const res = new Array();
@@ -756,7 +756,7 @@ function buildA4PageHtml(game, snap, ranges, div, nm, side) {
     const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const cards = ranges.map(r => {
         const res = renderDiagramSvg(game, snap, r, div, nm), rt = r.start ? `${r.start}手目 〜 ${r.end}手目` : '終局済み', sb = (r.start && nm === "RESET") ? `図内 1〜${r.end - r.start + 1}` : (r.start ? `全${r.end - r.start + 1}手` : ""), k = `${div}_${r.figNum}`, raw = customDiagramComments[k] !== undefined ? customDiagramComments[k] : getDefaultDiagramComment(game, r);
-        const trimmedRaw = (div === 8 && res.notes.length >= 2 && raw.trim().length > 36) ? raw.trim().slice(0, 35) + "…" : raw.trim(); const cHtml = trimmedRaw ? `<div class="ai-comment-box" style="font-size:12.5px !important; line-height:1.35 !important; padding:4px 6px !important; margin-top:2px !important; color:#0f172a !important; font-weight:500 !important;">${esc(trimmedRaw)}</div>` : "";
+        let lines = raw.trim().replace(/^🤖【AI解析ハイライト】\n?/, "").split(/\r?\n/).filter(Boolean); if (div === 8) { const maxL = res.notes.length >= 2 ? 2 : 3; lines = lines.slice(0, maxL); } else { lines = lines.slice(0, 6); } const trimmedRaw = lines.join("\n"); const cHtml = trimmedRaw ? `<div class="ai-comment-box" style="white-space:pre-line !important; font-size:12px !important; line-height:1.35 !important; padding:3px 6px !important; margin-top:2px !important; color:#0f172a !important; font-weight:500 !important; overflow:hidden !important;">${esc(trimmedRaw)}</div>` : "";
         const shortNotes = res.notes.length > 3 ? [...res.notes.slice(0, 3), `ほか${res.notes.length - 3}件`] : res.notes; const nHtml = res.notes.length > 0 ? (div === 8 ? `※ ${shortNotes.join(" / ")}` : `<div style="font-weight:bold;color:#0f172a;margin-bottom:2px;">【同一点・コウの注記】</div>` + shortNotes.map(n => `<div>・${n}</div>`).join("")) : "";
         
         return `<div class="diagram-card"><div class="diagram-board-wrap">${res.svg}</div><div class="diagram-side-info"><div class="diagram-label"><span><span class="diagram-badge">第${r.figNum}譜</span> ${rt}</span><span style="font-size:10.5px;color:#475569;">${sb}</span></div><div class="diagram-note">${nHtml}</div>${cHtml}</div></div>`;
