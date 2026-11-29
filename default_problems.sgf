@@ -1,6 +1,36 @@
-(;GM[1]FF[4]CA[UTF-8]AP[GoTsumegoLibrary]SZ[13]GN[【必須】[中級（4〜7級）\]どこを狙うか]
-C[HINTS:{"hint":"","branchHints":{"Ⓐ":"まとめて欠け眼。","Ⓑ":"","Ⓒ":"","Ⓓ":""}}]
-AB[la][kb][kc][jc][ic][id][ie][jf][jg][jh][kh][lh][lj][mf]
-AW[lb][lc][mc][kd][jd][le][me][kf][kg][lg][mh]
-;B[ld];W[md];B[je];W[ke];B[mg];W[lf];B[mg]
+(;GM[1]FF[4]CA[UTF-8]AP[GoTsumegoLibrary]SZ[13]GN[【必須】[中級\]ウッテガエシが見えますか]
+C[HINTS:{"hint":"","branchHints":{"Ⓐ":"三手まで読む習慣が力となります。","Ⓑ":"","Ⓒ":"","Ⓓ":""}}]
+AB[ja][ib][fc][ec][gd][hd][id][jd][jc][je]
+AW[lb][kb][jb][kc][kd][kf][lf][jg][if][gf][fe][fd][gc][hc][ic][ha]
+;B[gb];W[hb];B[ga];W[ia];B[ib]
+)
+
+(;GM[1]FF[4]CA[UTF-8]AP[GoTsumegoLibrary]SZ[19]GN[【必須】[初級\]自作詰碁 5]
+C[HINTS:{"hint":"","branchHints":{"Ⓐ":"","Ⓑ":"","Ⓒ":"","Ⓓ":"急所を外さないこと"}}]
+AB[rc][qc][pc][oc][nc][mb][lb][na][qr][qp][rm][bq][bp][cp][dp][dq][fp][gq][gr][ir][ca][cb][cc][dd][ec][ef][dg][ci][cj][fs][pr][pq][pp][po][pn][qm][sm][cg]
+AW[ba][bb][bc][ce][ar][br][cq][cr][dr][er][fr][gs][rs][rr][rq][qq][rp][rn][qo][sb][rb][qb][pb][ob][nb][ma][cf]
+;B[ab];W[bg];B[bd]
+)
+
+(;GM[1]FF[4]CA[UTF-8]AP[GoTsumegoLibrary]SZ[19]GN[【必須】[初級\]欠け眼の考え方]
+C[HINTS:{"hint":"","branchHints":{"Ⓐ":"まず、急所へ、欠け眼をねらう","Ⓑ":"まず、急所へ、最後はコウになれば成功","Ⓒ":"まず、急所へ、欠け眼をねらう","Ⓓ":""}}]
+AB[rc][qc][pc][oc][nc][mb][lb][na][qr][qp][rm][bq][bp][cp][dp][dq][fp][gq][gr][ir][ca][cb][cc][dd][ec][ef][dg][ci][cj][fs][pr][pq][pp][po][pn][qm][sm]
+AW[ba][bb][bc][ce][ar][br][cq][cr][dr][er][fr][gs][rs][rr][rq][qq][rp][rn][qo][sb][rb][qb][pb][ob][nb][ma]
+
+(;B[ra];W[qa];B[oa])
+(;B[sr];W[sn];B[ro];W[so];B[qn];W[sq];B[ro])
+(;B[bs];W[cs];B[es])
+(;B[ab])
+)
+
+(;GM[1]FF[4]CA[UTF-8]AP[GoTsumegoLibrary]SZ[9]GN[【必須】必須・基本死活 第2問（急所の一撃・三目中手）]
+AB[da][db][dc][cc][bc][ac]
+AW[aa][ca][ab][bb][cb]
+;B[ba]
+)
+
+(;GM[1]FF[4]CA[UTF-8]AP[GoTsumegoLibrary]SZ[9]GN[【必須】必須・基本死活 第1問（二眼を作る）]
+AB[ab][bb][ca]
+AW[ea][eb][cc][bc][ac][dc][ec]
+;B[ba]
 )
