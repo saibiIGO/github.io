@@ -1289,6 +1289,12 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 
         // 5. 盤面クリック時の処理（解答判定 / 問題図作成 / 正解手順記録）
         // 🚫 合法手（自殺手・コウ禁止）の事前チェック補助関数
+                function getQuadrantInfo(x, y, mid, idx) {
+            if (x >= mid && y <= mid) return { order: 1, symbol: "Ⓐ", leftPct: 64, topPct: 36 };
+            if (x >= mid && y > mid)  return { order: 2, symbol: "Ⓑ", leftPct: 64, topPct: 64 };
+            if (x < mid  && y > mid)  return { order: 3, symbol: "Ⓒ", leftPct: 36, topPct: 64 };
+            return { order: 4, symbol: "Ⓓ", leftPct: 36, topPct: 36 };
+        }
         function checkLegalMoveTsumego(currentStones, x, y, color, prevBoardStones) {
             // 1. 仮に石を置いて相手の石が取れるか（applyCaptureで石の数が減るか）確認
             const testBefore = currentStones.map(s => ({ ...s }));
