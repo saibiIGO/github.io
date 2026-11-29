@@ -135,8 +135,8 @@
     .diagrams-grid {
         flex: 1;
         display: grid;
-        gap: 6mm;
-        align-content: center;
+        gap: 4mm;
+        align-content: stretch; height: 100%; overflow: hidden;
         justify-items: center;
     }
     /* 2分割：1ページに1図大きく配置 */
@@ -147,12 +147,12 @@
     /* 4分割：1ページに2図（上下2段）配置 */
     .grid-div-4 {
         grid-template-columns: 1fr;
-        grid-template-rows: repeat(2, 1fr);
+        grid-template-rows: repeat(2, minmax(0, 1fr));
     }
     /* 8分割：1ページに4図（2列×2段）配置 */
     .grid-div-8 {
         grid-template-columns: repeat(2, 1fr);
-        grid-template-rows: repeat(2, 1fr);
+        grid-template-rows: repeat(2, minmax(0, 1fr));
     }
 
     .diagram-card {
@@ -164,7 +164,8 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-start;
+        gap: 3px;
         background: #fff;
         overflow: hidden;
     }
@@ -184,13 +185,15 @@
         flex-shrink: 0;
     }
     .diagram-side-info {
-        flex: 1;
+        width: 100%;
+        flex: 0 0 auto;
         display: flex;
         flex-direction: column;
         justify-content: flex-start;
         min-width: 0;
-        padding-top: 2px;
+        padding-top: 1px;
     }
+    .grid-div-2 .diagram-side-info, .grid-div-4 .diagram-side-info { flex: 1; }
     .diagram-label {
         width: 100%;
         display: flex;
@@ -205,7 +208,7 @@
         margin-bottom: 5px;
     }
     .grid-div-8 .diagram-label {
-        font-size: 11.5px;
+        font-size: 12.5px;
         padding-bottom: 2px;
         margin-bottom: 2px;
     }
@@ -226,12 +229,12 @@
         word-break: break-all;
     }
     .grid-div-8 .diagram-note {
-        font-size: 9px;
-        line-height: 1.2;
-        min-height: 12px;
-        white-space: nowrap;
+        font-size: 8.8px;
+        line-height: 1.25;
+        max-height: 3.8em;
         overflow: hidden;
-        text-overflow: ellipsis;
+        white-space: normal;
+        word-break: break-word;
     }
     .sheet-footer {
         border-top: 1px solid #cbd5e1;
@@ -250,9 +253,14 @@
     }
     @media print {
             @page { size: A4 portrait; margin: 0; }
-            html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+            html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; font-family: "Noto Sans CJK JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            .toolbar, .toolbar-group, #pasteModalBox, #commentEditorBox { display: none !important; }
             #previewContainer { display: block !important; margin: 0 !important; padding: 0 !important; }
             .a4-sheet {
+                width: 210mm !important;
+                height: 294mm !important;
+                max-height: 294mm !important;
+                padding: 7mm 10mm !important;
                 margin: 0 !important;
                 box-shadow: none !important;
                 page-break-after: always !important;
@@ -278,7 +286,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 <body>
 
     <div class="toolbar-group">
-        <h1>📄 棋譜 ・自動分割印刷
+        <h1>📄囲碁棋譜 A4両面1枚・5手刻み自動分割印刷
         <!-- ▼ English とまったく同じ枠・色・サイズで揃えた来塾者数カウンター ▼ -->
 <span style="display: inline-flex; align-items: center; margin-left: 6px; font-size: 12px; color: #b35900; font-weight: bold; border: 1px solid #b35900; padding: 3px 8px; border-radius: 4px; background-color: #ffffff; white-space: nowrap; vertical-align: middle;">
     <span style="display: inline-block; width: 8px; height: 8px; background: #222; border-radius: 50%; margin-right: 2px;"></span>
@@ -286,10 +294,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     受講者数：<strong id="count" style="margin: 0 2px; font-size: 13px;">...</strong>名
 </span>
         </h1>
-        <button type="button" class="btn" style="background:#b45309;" onclick="location.href='./tsumego.html'">
-            🏯 詰碁の泉へ移動
-        </button>
-
+        
     </div>
     <div class="toolbar-group">
         <button type="button" class="btn btn-blue" onclick="document.getElementById('sgfFileInput').click()">
@@ -347,6 +352,10 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
         <button type="button" class="btn btn-green" onclick="window.print()">
             🖨️ プリンター印刷 / PDF保存
         </button>
+                <button type="button" class="btn" style="background:#b45309;" onclick="location.href='./tsumego.html'">
+            🏯 詰碁の泉へ移動
+        </button>
+
     </div>
 </div>
 
@@ -441,12 +450,23 @@ function loadFromHistory(idxStr) {
     try { const item = JSON.parse(localStorage.getItem(SAIBI_HISTORY_KEY) || "[]").at(parseInt(idxStr, 10)); if (item) loadSgfContent(item.sgf, item.name, true); } catch (e) {}
 }
 
+function decodeSgfBufferSmart(buf) {
+    try {
+        return new TextDecoder("utf-8", { fatal: true }).decode(buf);
+    } catch (e) {
+        try {
+            return new TextDecoder("shift_jis").decode(buf);
+        } catch (e2) {
+            return new TextDecoder("utf-8").decode(buf);
+        }
+    }
+}
 function handleDirectFileSelect(inp) {
     const file = inp.files && inp.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = function(evt) { loadSgfContent(evt.target.result, file.name, false); };
-    reader.readAsText(file);
+    reader.onload = function(evt) { loadSgfContent(decodeSgfBufferSmart(evt.target.result), file.name, false); };
+    reader.readAsArrayBuffer(file);
     inp.value = "";
 }
 
@@ -618,13 +638,13 @@ function computeFiveStepPlan(totalMoves, forcedMode) {
 }
 function renderDiagramSvg(game, snapshots, range, divisions, numberMode) {
     const sz = game.size;
-    const svgSize = divisions === 2 ? 850 : (divisions === 4 ? 418 : 288);
-    const margin = Math.round(svgSize / (sz * 1.48));
+    const svgSize = divisions === 2 ? 860 : (divisions === 4 ? 425 : 326);
+    const margin = Math.round(svgSize / (sz * 1.75));
     const step = (svgSize - margin * 2) / (sz - 1);
-    const stoneR = step * 0.47;
+    const stoneR = step * 0.49;
     const ink = document.getElementById('inkShadeSelect')?.value || "#0f172a";
     const colLabels = "ABCDEFGHJKLMNOPQRST";
-    const coordFont = Math.max(7.5, Math.round(step * 0.43 * 10) / 10);
+    const coordFont = Math.max(9.0, Math.round(step * 0.54 * 10) / 10);
 
     let svg = `<svg width="${svgSize}" height="${svgSize}" viewBox="0 0 ${svgSize} ${svgSize}" xmlns="http://w3.org" style="background:#fff;display:block;">`;
 
@@ -633,8 +653,8 @@ function renderDiagramSvg(game, snapshots, range, divisions, numberMode) {
         const pos = margin + i * step;
         const cLabel = colLabels.charAt(i) || "";
         const rLabel = String(sz - i);
-        svg += `<text x="${pos}" y="${margin * 0.42}" fill="#475569" font-size="${coordFont}" font-weight="bold" text-anchor="middle" dominant-baseline="central" font-family="sans-serif">${cLabel}</text>`;
-        svg += `<text x="${margin * 0.42}" y="${pos}" fill="#475569" font-size="${coordFont}" font-weight="bold" text-anchor="middle" dominant-baseline="central" font-family="sans-serif">${rLabel}</text>`;
+        svg += `<text x="${pos}" y="${margin * 0.42}" fill="#0f172a" font-size="${coordFont}" font-weight="bold" text-anchor="middle" dominant-baseline="central" font-family="sans-serif">${cLabel}</text>`;
+        svg += `<text x="${margin * 0.42}" y="${pos}" fill="#0f172a" font-size="${coordFont}" font-weight="bold" text-anchor="middle" dominant-baseline="central" font-family="sans-serif">${rLabel}</text>`;
     }
 
     // 碁盤の線
@@ -673,9 +693,9 @@ function renderDiagramSvg(game, snapshots, range, divisions, numberMode) {
     }
     numMap.forEach((info, k) => {
         const pts = k.split(',').map(Number), cx = margin + pts.at(0) * step, cy = margin + pts.at(1) * step, isB = info.color === 'B';
-        const d = String(info.num).length, fs = d >= 3 ? stoneR * 0.85 : (d === 2 ? stoneR * 1.05 : stoneR * 1.25);
+        const d = String(info.num).length, fs = d >= 3 ? stoneR * 1.14 : (d === 2 ? stoneR * 1.32 : stoneR * 1.50);
         svg += `<circle cx="${cx}" cy="${cy}" r="${stoneR}" fill="${isB ? ink : '#fff'}" stroke="${ink}" stroke-width="1"/>`;
-        svg += `<text x="${cx}" y="${cy}" fill="${isB ? '#fff' : ink}" font-size="${fs}" font-weight="bold" text-anchor="middle" dominant-baseline="central" font-family="sans-serif">${info.num}</text>`;
+        svg += `<text x="${cx}" y="${cy}" fill="${isB ? '#fff' : ink}" font-size="${fs}" font-weight="900" text-anchor="middle" dominant-baseline="central" font-family="sans-serif">${info.num}</text>`;
     });
     return { svg: svg + '</svg>', notes };
 }
@@ -736,13 +756,13 @@ function buildA4PageHtml(game, snap, ranges, div, nm, side) {
     const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const cards = ranges.map(r => {
         const res = renderDiagramSvg(game, snap, r, div, nm), rt = r.start ? `${r.start}手目 〜 ${r.end}手目` : '終局済み', sb = (r.start && nm === "RESET") ? `図内 1〜${r.end - r.start + 1}` : (r.start ? `全${r.end - r.start + 1}手` : ""), k = `${div}_${r.figNum}`, raw = customDiagramComments[k] !== undefined ? customDiagramComments[k] : getDefaultDiagramComment(game, r);
-        const cHtml = raw.trim() ? `<div class="ai-comment-box">${esc(raw.trim())}</div>` : "";
-        const nHtml = res.notes.length > 0 ? (div === 8 ? `※ ${res.notes.join(" / ")}` : `<div style="font-weight:bold;color:#0f172a;margin-bottom:2px;">【同一点・コウの注記】</div>` + res.notes.map(n => `<div>・${n}</div>`).join("")) : "";
+        const trimmedRaw = (div === 8 && res.notes.length >= 2 && raw.trim().length > 36) ? raw.trim().slice(0, 35) + "…" : raw.trim(); const cHtml = trimmedRaw ? `<div class="ai-comment-box" style="font-size:12.5px !important; line-height:1.35 !important; padding:4px 6px !important; margin-top:2px !important; color:#0f172a !important; font-weight:500 !important;">${esc(trimmedRaw)}</div>` : "";
+        const shortNotes = res.notes.length > 3 ? [...res.notes.slice(0, 3), `ほか${res.notes.length - 3}件`] : res.notes; const nHtml = res.notes.length > 0 ? (div === 8 ? `※ ${shortNotes.join(" / ")}` : `<div style="font-weight:bold;color:#0f172a;margin-bottom:2px;">【同一点・コウの注記】</div>` + shortNotes.map(n => `<div>・${n}</div>`).join("")) : "";
         
         return `<div class="diagram-card"><div class="diagram-board-wrap">${res.svg}</div><div class="diagram-side-info"><div class="diagram-label"><span><span class="diagram-badge">第${r.figNum}譜</span> ${rt}</span><span style="font-size:10.5px;color:#475569;">${sb}</span></div><div class="diagram-note">${nHtml}</div>${cHtml}</div></div>`;
     }).join("");
     const bm = parseInt(document.getElementById('bindingMarginSelect')?.value || "19", 10), om = 8, isF = side.includes("表面");
-    return `<div class="a4-sheet" style="padding:11mm ${isF ? om : bm}mm 9mm ${isF ? bm : om}mm;"><div class="sheet-header"><div><div class="sheet-title" style="font-size:${(game.eventName.length > 26 ? 11 : (game.eventName.length > 18 ? 12.5 : 14))}px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${game.eventName}（全${game.moves.length}手・${div}分割）</div><div class="sheet-meta" style="line-height:1.45; margin-top:2px;"><div>⚫黒番：${game.blackName}　⚪白番：${game.whiteName}</div><div>${game.dateStr}　${game.komiStr}　${game.resultStr}</div></div></div><div class="name-box" style="font-size:13px; padding:5px 10px;">　　　年　　月　　日 ／ 名前：　　　　　　　　　</div></div><div class="diagrams-grid grid-div-${div}">${cards}</div><div class="sheet-footer"><span>※ 番号のない石は前の譜までに打たれた既出石です（アゲハマ自動処理済み）</span><span>A4両面1枚プリント【${side}】（左閉じしろ ${bm}mm）</span></div></div>`;
+    return `<div class="a4-sheet" style="padding:11mm ${isF ? om : bm}mm 9mm ${isF ? bm : om}mm;"><div class="sheet-header"><div><div class="sheet-title" style="font-size:${(game.eventName.length > 26 ? 11 : (game.eventName.length > 18 ? 12.5 : 14))}px !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${game.eventName}（全${game.moves.length}手・${div}分割）</div><div class="sheet-meta" style="line-height:1.45; margin-top:2px;"><div>⚫黒番：${game.blackName}　⚪白番：${game.whiteName}</div><div>${game.dateStr}　${game.komiStr}　${game.resultStr}</div></div></div><div class="name-box" style="font-size:13px; padding:5px 10px;">　　　年　　月　　日 ／ 名前：　　　　　　　　　</div></div><div class="diagrams-grid grid-div-${div}">${cards}</div><div class="sheet-footer" style="display:none !important;"><span>※ 番号のない石は前の譜までに打たれた既出石です（アゲハマ自動処理済み）</span><span>A4両面1枚プリント【${side}】（左閉じしろ ${bm}mm）</span></div></div>`;
 }
 async function downloadCurrentSgf() {
     const a = document.getElementById('sgfPasteTextarea');
@@ -859,6 +879,26 @@ window.addEventListener('afterprint', restoreAfterPrint);
             document.getElementById("count").textContent = "---";
           });
       })();
+    </script>
+
+    <script>
+      function launchKaTrainApp() {
+        const a = document.getElementById('sgfPasteTextarea');
+        const sgf = (a ? a.value.trim() : "") || (typeof currentGame !== "undefined" && currentGame ? currentGame.rawSgf : "");
+        if (sgf) {
+          const url = URL.createObjectURL(new Blob([sgf], { type: "application/octet-stream" }));
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "saibi_katrain_launch.sgf";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        }
+        setTimeout(() => {
+          window.location.href = "katrain://launch";
+        }, 300);
+      }
     </script>
 </body>
 </html>
