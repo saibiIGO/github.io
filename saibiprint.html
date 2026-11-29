@@ -693,9 +693,9 @@ function renderDiagramSvg(game, snapshots, range, divisions, numberMode) {
     }
     numMap.forEach((info, k) => {
         const pts = k.split(',').map(Number), cx = margin + pts.at(0) * step, cy = margin + pts.at(1) * step, isB = info.color === 'B';
-        const d = String(info.num).length, fs = d >= 3 ? stoneR * 1.14 : (d === 2 ? stoneR * 1.32 : stoneR * 1.50);
+        const d = String(info.num).length, fs = d >= 3 ? stoneR * 0.96 : (d === 2 ? stoneR * 1.15 : stoneR * 1.32);
         svg += `<circle cx="${cx}" cy="${cy}" r="${stoneR}" fill="${isB ? ink : '#fff'}" stroke="${ink}" stroke-width="1"/>`;
-        svg += `<text x="${cx}" y="${cy}" fill="${isB ? '#fff' : ink}" font-size="${fs}" font-weight="900" text-anchor="middle" dominant-baseline="central" font-family="sans-serif">${info.num}</text>`;
+        svg += `<text x="${cx}" y="${cy}" fill="${isB ? '#fff' : ink}" font-size="${fs}" font-weight="bold" text-anchor="middle" dominant-baseline="central" font-family="sans-serif">${info.num}</text>`;
     });
     return { svg: svg + '</svg>', notes };
 }
