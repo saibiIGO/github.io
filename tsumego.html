@@ -846,6 +846,12 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
                 target.appendChild(dot);
             }
 
+            target.style.touchAction = 'manipulation';
+            target.style.cursor = 'pointer';
+            target.addEventListener('touchend', function(e) {
+                if (e.cancelable) e.preventDefault();
+                onBoardClick.call(this, e);
+            }, { passive: false });
             target.addEventListener('click', onBoardClick);
             parentCell.appendChild(target);
         }
