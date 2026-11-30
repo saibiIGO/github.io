@@ -1413,9 +1413,7 @@ function switchYouTube(button) {
   const container = document.getElementById('video-container');
   const player = document.getElementById('youtube-player');
 
-  // 音声が鳴っていたら両方止める
-  document.getElementById('harmonica-sound').pause();
-  document.getElementById('piano-sound').pause();
+  if (typeof stopAllExclusiveMusic === 'function') stopAllExclusiveMusic(null);
   document.getElementById('harmonica-btn').innerText = "🎵 ハーモニカの演奏";
   document.getElementById('piano-btn').innerText = "🎹 ピアノの演奏 (PDFも開く)";
 
@@ -1462,18 +1460,19 @@ const MUSIC_ITEMS = {
 };
 
 function stopAllExclusiveMusic(exceptKey) {
+  const keepId = (exceptKey && MUSIC_ITEMS[exceptKey]) ? MUSIC_ITEMS[exceptKey].audioId : null;
+  document.querySelectorAll('audio').forEach(a => {
+    if (keepId && a.id === keepId) return;
+    if (exceptKey === 'song' && a.getAttribute('src') === 'song.mp3') return;
+    a.pause();
+    a.currentTime = 0;
+  });
   Object.keys(MUSIC_ITEMS).forEach(k => {
     if (k === exceptKey) return;
     const item = MUSIC_ITEMS[k];
-    const a = document.getElementById(item.audioId);
     const b = document.getElementById(item.btnId);
-    if (a) { a.pause(); a.currentTime = 0; }
     if (b) { b.innerHTML = item.label; b.style.backgroundColor = item.color; }
   });
-  if (exceptKey !== 'song') {
-    const songAudio = document.querySelector('audio[src="song.mp3"]');
-    if (songAudio && !songAudio.paused) songAudio.pause();
-  }
 }
 
 function playExclusiveMusic(key) {
