@@ -603,8 +603,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
                     <button id="btnResetToFirst" style="background-color: #ff9500; width: 100%; font-size: 13px; padding: 8px 10px;">🔄 現在の局面から黒1番で並べる</button>
                 </div>
 
-                <div class="panel-section">
-                    <div class="section-title">自動再生の速度：<span id="speedDisplay">10</span> 秒 / 1手</div>
+                
                     <input type="range" id="inputSpeed" min="1" max="10" value="10" style="width: 100%; cursor: pointer;">
                 </div>
                 <!-- ▼ English とまったく同じ枠・色・サイズで揃えた来塾者数カウンター ▼ -->
@@ -698,10 +697,15 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
             // 座標ラベル（A〜T、19〜1）を盤面サイズに合わせて生成
             labelsTop.innerHTML = ''; labelsBottom.innerHTML = ''; labelsLeft.innerHTML = ''; labelsRight.innerHTML = '';
             for (let i = 0; i < boardSize; i++) {
-                let t = document.createElement('span'); t.textContent = ALL_LETTER_LABELS.at(i); labelsTop.appendChild(t);
-                let b = document.createElement('span'); b.textContent = ALL_LETTER_LABELS.at(i); labelsBottom.appendChild(b);
-                let l = document.createElement('span'); l.textContent = boardSize - i; labelsLeft.appendChild(l);
-                let r = document.createElement('span'); r.textContent = boardSize - i; labelsRight.appendChild(r);
+                let t = document.createElement('span'); t.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;flex:1;'; t.textContent = colTxt; labelsTop.appendChild(t);
+                let b = document.createElement('span'); b.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;flex:1;'; b.textContent = colTxt; labelsBottom.appendChild(b);
+                let l = document.createElement('span'), r = document.createElement('span');
+                l.style.cssText = r.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;flex:1;line-height:1;';
+                if (coordMode === 'JP' && rowTxt.length >= 2) {
+                    const s = `<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:0.92;font-size:0.74em;"><span>${rowTxt.charAt(0)}</span><span>${rowTxt.charAt(1)}</span></span>`;
+                    l.innerHTML = s; r.innerHTML = s;
+                } else { l.textContent = rowTxt; r.textContent = rowTxt; }
+                labelsLeft.appendChild(l); labelsRight.appendChild(r);
             }
             render();
         }
@@ -913,7 +917,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
         // 3. 画面の再描画（レンダリング）処理
 
         function render() {
-            boardGrid.querySelectorAll('.stone').forEach(s => s.remove());
+            const _m=moves.length,_sl=document.getElementById('handJumpSlider'),_ip=document.getElementById('handJumpInput'),_lb=document.getElementById('handJumpMaxLabel');if(_sl){_sl.max=_m;_sl.value=currentHand;}if(_ip){_ip.max=_m;_ip.value=currentHand;}if(_lb){_lb.textContent=`/ ${_m}手`;}boardGrid.querySelectorAll('.stone').forEach(s => s.remove());
             
             const currentStones = getBoardStateAt(currentHand);
             const numberModeSelect = document.getElementById('selectNumberMode');
