@@ -566,13 +566,13 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
             <div style="background:#f0f9ff;border:1px solid #7dd3fc;border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;">
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                     <span style="font-size:12px;font-weight:bold;color:#0369a1;">⏩ 手数移動:</span>
-                    <input type="number" id="handJumpInput" min="0" value="0" onkeydown="if(event.key==='Enter') jumpToHand(this.value)" style="width:66px;padding:4px;border:1px solid #38bdf8;border-radius:4px;font-weight:bold;text-align:center;">
+                    <input type="number" id="handJumpInput" min="0" value="0" onkeydown="if(event.key==='Enter') jumpToMoveNum(this.value)" style="width:66px;padding:4px;border:1px solid #38bdf8;border-radius:4px;font-weight:bold;text-align:center;">
                     <span id="handJumpMaxLabel" style="font-size:12px;color:#475569;">/ 0手</span>
-                    <button type="button" onclick="jumpToHand(document.getElementById('handJumpInput').value)" style="padding:4px 10px;background:#0284c7;color:#fff;border:none;border-radius:4px;font-size:12px;font-weight:bold;cursor:pointer;">移動</button>
-                    <button type="button" onclick="jumpToHand(0)" style="padding:4px 8px;background:#64748b;color:#fff;border:none;border-radius:4px;font-size:11px;font-weight:bold;cursor:pointer;">初手前</button>
-                    <button type="button" onclick="jumpToHand(moves.length)" style="padding:4px 8px;background:#0f766e;color:#fff;border:none;border-radius:4px;font-size:11px;font-weight:bold;cursor:pointer;">最終手</button>
+                    <button type="button" onclick="jumpToMoveNum(document.getElementById('handJumpInput').value)" style="padding:4px 10px;background:#0284c7;color:#fff;border:none;border-radius:4px;font-size:12px;font-weight:bold;cursor:pointer;">移動</button>
+                    <button type="button" onclick="jumpToMoveNum(0)" style="padding:4px 8px;background:#64748b;color:#fff;border:none;border-radius:4px;font-size:11px;font-weight:bold;cursor:pointer;">初手前</button>
+                    <button type="button" onclick="jumpToMoveNum(99999)" style="padding:4px 8px;background:#0f766e;color:#fff;border:none;border-radius:4px;font-size:11px;font-weight:bold;cursor:pointer;">最終手</button>
                 </div>
-                <input type="range" id="handJumpSlider" min="0" max="0" value="0" oninput="jumpToHand(this.value)" style="width:100%;cursor:pointer;accent-color:#0284c7;">
+                <input type="range" id="handJumpSlider" min="0" max="0" value="0" oninput="jumpToMoveNum(this.value)" style="width:100%;cursor:pointer;accent-color:#0284c7;">
             </div>
             
             <!-- 👁️ 盤面範囲・数字表示・サイズ切り替え -->
@@ -601,7 +601,13 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
                         <option value="9">9路盤（入門・詰碁用）</option>
                     </select>
                 </div>
-                <div style="margin-top:8px;"><label style="font-size:13px;font-weight:bold;color:#333;">座標表示：</label><select id="selectCoordMode" onchange="initBoard()" style="width:100%;padding:6px;border-radius:4px;border:1px solid #ccc;margin-top:4px;"><option value="INTL" selected>国際式（A〜T・19〜1）</option><option value="JP">日本式（1〜19・一〜十九）</option></select></div>
+                <div style="margin-top: 8px;">
+                    <label style="font-size: 13px; font-weight: bold; color: #333;">座標表示：</label>
+                    <select id="selectCoordMode" onchange="initBoard()" style="width: 100%; padding: 6px; border-radius: 4px; border: 1px solid #ccc; margin-top: 4px; font-weight: bold;">
+                        <option value="INTL" selected>国際式（A〜T・19〜1）</option>
+                        <option value="JP">日本式（1〜19・一〜十九）</option>
+                    </select>
+                </div>
             </div>
 
             <!-- ☖ 手番・速度調節エリア -->
@@ -612,12 +618,13 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
                         <label><input type="radio" id="colorBlack" name="stoneColor" value="B" checked> <b>黒番</b></label>
                         <label><input type="radio" id="colorWhite" name="stoneColor" value="W"> <b>白番</b></label>
                     </div>
-                    <button id="btnResetToFirst" style="background-color: #ff9500; width: 100%; font-size: 13px; padding: 8px 10px;">🔄 現在の局面から黒1番で並べる</button><div style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;"><label style="font-size:13px;font-weight:bold;color:#333;">⏱️ 自動再生の時間：</label><select id="selectAutoplaySpeed" onchange="if(isPlaying){stopAutoPlay();startAutoPlay();}" style="width:100%;padding:6px;border-radius:4px;border:1px solid #ccc;margin-top:4px;"><option value="500">0.5秒（高速）</option><option value="1000">1.0秒（少し速め）</option><option value="1500" selected>1.5秒（標準）</option><option value="2500">2.5秒（ゆっくり）</option><option value="4000">4.0秒（解説向け）</option></select></div><div style="margin-top:8px;font-size:12px;background:#fff7ed;padding:6px 8px;border-radius:4px;border:1px solid #fed7aa;"><label style="cursor:pointer;font-weight:bold;color:#9a3412;"><input type="checkbox" id="chkAllowRemoveStone"> 🛠️ 石をクリックして手動で剥がす（通常OFF）</label></div>
+                    <button id="btnResetToFirst" style="background-color: #ff9500; width: 100%; font-size: 13px; padding: 8px 10px;">🔄 現在の局面から黒1番で並べる</button>
+                    <div style="margin-top:8px;font-size:12px;background:#fff7ed;padding:6px 8px;border-radius:4px;border:1px solid #fed7aa;"><label style="cursor:pointer;font-weight:bold;color:#9a3412;"><input type="checkbox" id="chkAllowRemoveStone"> 🛠️ 石をクリックして手動で剥がす（通常OFF）</label></div>
                 </div>
 
-                <div class="panel-section" style="display:none;">
-                    <div class="section-title">自動再生の速度：<span id="speedDisplay">10</span> 秒 / 1手</div>
-                    <input type="range" id="inputSpeed" min="1" max="10" value="10" style="width: 100%; cursor: pointer;">
+                <div class="panel-section">
+                    <div class="section-title">自動再生の速度：<span id="speedDisplay">2</span> 秒 / 1手</div>
+                    <input type="range" id="inputSpeed" min="0.5" max="10" step="0.5" value="2" style="width: 100%; cursor: pointer;" oninput="document.getElementById('speedDisplay').textContent=this.value; autoplayTime=Math.round(parseFloat(this.value)*1000); if(isPlaying){stopAutoPlay();startAutoPlay();}">
                 </div>
                 <!-- ▼ English とまったく同じ枠・色・サイズで揃えた来塾者数カウンター ▼ -->
 <span style="display: inline-flex; align-items: center; margin-left: 6px; font-size: 12px; color: #b35900; font-weight: bold; border: 1px solid #b35900; padding: 3px 8px; border-radius: 4px; background-color: #ffffff; white-space: nowrap; vertical-align: middle;">
@@ -709,14 +716,24 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 
             // 座標ラベル（A〜T、19〜1）を盤面サイズに合わせて生成
             labelsTop.innerHTML = ''; labelsBottom.innerHTML = ''; labelsLeft.innerHTML = ''; labelsRight.innerHTML = '';
-            const cm=document.getElementById('selectCoordMode')?.value||'INTL', jpR=["一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五","十六","十七","十八","十九"];
+            const cm = document.getElementById('selectCoordMode')?.value || 'INTL';
+            const jpR = ["一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五","十六","十七","十八","十九"];
             for (let i = 0; i < boardSize; i++) {
-                const ct = cm==='JP' ? String(i+1) : ALL_LETTER_LABELS.at(i), rt = cm==='JP' ? (jpR[i]||String(i+1)) : String(boardSize-i);
+                const ct = cm === 'JP' ? String(i + 1) : ALL_LETTER_LABELS.at(i);
+                const rt = cm === 'JP' ? (jpR[i] || String(i + 1)) : String(boardSize - i);
                 const st = 'display:inline-flex;align-items:center;justify-content:center;flex:1;line-height:1;';
-                let t=document.createElement('span'), b=document.createElement('span'), l=document.createElement('span'), r=document.createElement('span');
-                t.style.cssText=b.style.cssText=l.style.cssText=r.style.cssText=st; t.textContent=b.textContent=ct;
-                if(cm==='JP'&&rt.length>=2){const v='<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:0.9;font-size:0.74em;"><span>'+rt.charAt(0)+'</span><span>'+rt.charAt(1)+'</span></span>';l.innerHTML=v;r.innerHTML=v;}else{l.textContent=r.textContent=rt;}
-                labelsTop.appendChild(t); labelsBottom.appendChild(b); labelsLeft.appendChild(l); labelsRight.appendChild(r);
+                let t = document.createElement('span'), b = document.createElement('span');
+                t.style.cssText = b.style.cssText = st; t.textContent = b.textContent = ct;
+                labelsTop.appendChild(t); labelsBottom.appendChild(b);
+                let l = document.createElement('span'), r = document.createElement('span');
+                l.style.cssText = r.style.cssText = st;
+                if (cm === 'JP' && rt.length >= 2) {
+                    const v = '<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:0.9;font-size:0.74em;"><span>' + rt.charAt(0) + '</span><span>' + rt.charAt(1) + '</span></span>';
+                    l.innerHTML = v; r.innerHTML = v;
+                } else {
+                    l.textContent = rt; r.textContent = rt;
+                }
+                labelsLeft.appendChild(l); labelsRight.appendChild(r);
             }
             render();
         }
@@ -929,7 +946,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
         // 3. 画面の再描画（レンダリング）処理
 
         function render() {
-            const _m=moves.length,_sl=document.getElementById('handJumpSlider'),_ip=document.getElementById('handJumpInput'),_lb=document.getElementById('handJumpMaxLabel');if(_sl){_sl.max=_m;_sl.value=currentHand;}if(_ip){_ip.max=_m;_ip.value=currentHand;}if(_lb){_lb.textContent='/ '+_m+'手';}boardGrid.querySelectorAll('.stone').forEach(s => s.remove());
+            boardGrid.querySelectorAll('.stone').forEach(s => s.remove());
             
             const currentStones = getBoardStateAt(currentHand);
             const numberModeSelect = document.getElementById('selectNumberMode');
@@ -974,6 +991,10 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
             const currentMoveNum = moves.slice(0, currentHand).filter(m => !m.isSetup && !m.isRemove).length;
             const totalMovesCount = moves.filter(m => !m.isSetup && !m.isRemove).length;
             statusInfo.textContent = "現在の手数: " + currentMoveNum + " 手目 / 総手数: " + totalMovesCount + " 手";
+            const _sl = document.getElementById('handJumpSlider'), _ip = document.getElementById('handJumpInput'), _lb = document.getElementById('handJumpMaxLabel');
+            if (_sl) { _sl.max = totalMovesCount; _sl.value = currentMoveNum; }
+            if (_ip) { _ip.max = totalMovesCount; _ip.value = currentMoveNum; }
+            if (_lb) { _lb.textContent = "/ " + totalMovesCount + "手"; }
 
 
             if (currentHand > 0) {
@@ -1067,7 +1088,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
                 render();
                 timerStart = Date.now();
                 updateProgressBar();
-                timerId = setTimeout(runAutoPlayStep, parseInt(document.getElementById('selectAutoplaySpeed')?.value||1500,10));
+                timerId = setTimeout(runAutoPlayStep, autoplayTime);
             } else {
                 stopAutoPlay();
             }
@@ -1086,7 +1107,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
             clearInterval(progressIntervalId);
             progressIntervalId = setInterval(() => {
                 if (!isPlaying) return;
-                const p = Math.min(((Date.now() - timerStart) / parseInt(document.getElementById('selectAutoplaySpeed')?.value||1500,10)) * 100, 100);
+                const p = Math.min(((Date.now() - timerStart) / autoplayTime) * 100, 100);
                 timerProgress.style.width = p + "%";
             }, 50);
         }
@@ -1566,7 +1587,32 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
           });
       })();
     </script>
-<script>function jumpToHand(v){if(isPlaying)stopAutoPlay();let n=parseInt(v,10)||0;currentHand=Math.max(0,Math.min(moves.length,n));render();}</script>
+<script>
+function jumpToMoveNum(targetMove) {
+    if (typeof isPlaying !== 'undefined' && isPlaying && typeof stopAutoPlay === 'function') stopAutoPlay();
+    const totalMoves = moves.filter(m => !m.isSetup && !m.isRemove).length;
+    let t = parseInt(targetMove, 10);
+    if (isNaN(t) || t < 0) t = 0;
+    if (t > totalMoves) t = totalMoves;
+    if (t === 0) {
+        let idx = 0;
+        while (idx < moves.length && moves[idx].isSetup) idx++;
+        currentHand = idx;
+    } else {
+        let count = 0, idx = 0;
+        while (idx < moves.length) {
+            if (!moves[idx].isSetup && !moves[idx].isRemove) {
+                count++;
+                if (count === t) { idx++; break; }
+            }
+            idx++;
+        }
+        currentHand = idx;
+    }
+    render();
+}
+if (typeof render === 'function') render();
+</script>
 </body>
 </html>
 </body>
