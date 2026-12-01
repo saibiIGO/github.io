@@ -697,15 +697,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
             // 座標ラベル（A〜T、19〜1）を盤面サイズに合わせて生成
             labelsTop.innerHTML = ''; labelsBottom.innerHTML = ''; labelsLeft.innerHTML = ''; labelsRight.innerHTML = '';
             for (let i = 0; i < boardSize; i++) {
-                let t = document.createElement('span'); t.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;flex:1;'; t.textContent = colTxt; labelsTop.appendChild(t);
-                let b = document.createElement('span'); b.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;flex:1;'; b.textContent = colTxt; labelsBottom.appendChild(b);
-                let l = document.createElement('span'), r = document.createElement('span');
-                l.style.cssText = r.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;flex:1;line-height:1;';
-                if (coordMode === 'JP' && rowTxt.length >= 2) {
-                    const s = `<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:0.92;font-size:0.74em;"><span>${rowTxt.charAt(0)}</span><span>${rowTxt.charAt(1)}</span></span>`;
-                    l.innerHTML = s; r.innerHTML = s;
-                } else { l.textContent = rowTxt; r.textContent = rowTxt; }
-                labelsLeft.appendChild(l); labelsRight.appendChild(r);
+                let t=document.createElement('span'),b=document.createElement('span'),l=document.createElement('span'),r=document.createElement('span');t.style.cssText=b.style.cssText=l.style.cssText=r.style.cssText='display:inline-flex;align-items:center;justify-content:center;flex:1;line-height:1;';t.textContent=b.textContent=colTxt;if(coordMode==='JP'&&rowTxt.length>=2){const s=`<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:0.9;font-size:0.74em;"><span>${rowTxt[0]}</span><span>${rowTxt[1]}</span></span>`;l.innerHTML=r.innerHTML=s;}else{l.textContent=r.textContent=rowTxt;}labelsTop.appendChild(t);labelsBottom.appendChild(b);labelsLeft.appendChild(l);labelsRight.appendChild(r);
             }
             render();
         }
@@ -917,7 +909,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
         // 3. 画面の再描画（レンダリング）処理
 
         function render() {
-            const _m=moves.length,_sl=document.getElementById('handJumpSlider'),_ip=document.getElementById('handJumpInput'),_lb=document.getElementById('handJumpMaxLabel');if(_sl){_sl.max=_m;_sl.value=currentHand;}if(_ip){_ip.max=_m;_ip.value=currentHand;}if(_lb){_lb.textContent=`/ ${_m}手`;}boardGrid.querySelectorAll('.stone').forEach(s => s.remove());
+            const _m=moves.length,_sl=document.getElementById('handJumpSlider'),_ip=document.getElementById('handJumpInput'),_lb=document.getElementById('handJumpMaxLabel');if(_sl){_sl.max=_m;_sl.value=currentHand;}if(_ip){_ip.max=_m;_ip.value=currentHand;}if(_lb){_lb.textContent=`/ ${_m}手`;}const _m=moves.length,_s=document.getElementById('handJumpSlider'),_i=document.getElementById('handJumpInput'),_l=document.getElementById('handJumpMaxLabel');if(_s){_s.max=_m;_s.value=currentHand;}if(_i){_i.max=_m;_i.value=currentHand;}if(_l){_l.textContent=`/ ${_m}手`;}boardGrid.querySelectorAll('.stone').forEach(s => s.remove());
             
             const currentStones = getBoardStateAt(currentHand);
             const numberModeSelect = document.getElementById('selectNumberMode');
