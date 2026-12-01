@@ -563,17 +563,6 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
         <!-- 右パネル：各種設定と解説入力（2列グリッド整列） -->
         <div class="right-panel">
             <div class="status-info" id="statusInfo">現在の手数: 0 手目</div>
-            <div style="background:#f0f9ff; border:1px solid #7dd3fc; border-radius:6px; padding:8px 10px; display:flex; flex-direction:column; gap:6px;">
-                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                    <span style="font-size:12px; font-weight:bold; color:#0369a1;">⏩ 手数移動:</span>
-                    <input type="number" id="handJumpInput" min="0" value="0" onkeydown="if(event.key==='Enter') jumpToHand(this.value)" style="width:68px; padding:4px 6px; border:1px solid #38bdf8; border-radius:4px; font-weight:bold; font-size:13px; text-align:center;">
-                    <span id="handJumpMaxLabel" style="font-size:12px; color:#475569;">/ 0手</span>
-                    <button type="button" onclick="jumpToHand(document.getElementById('handJumpInput').value)" style="padding:4px 10px; background:#0284c7; color:#fff; border:none; border-radius:4px; font-size:12px; font-weight:bold; cursor:pointer;">移動</button>
-                    <button type="button" onclick="jumpToHand(0)" style="padding:4px 8px; background:#64748b; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">初手前</button>
-                    <button type="button" onclick="jumpToHand(moves.length)" style="padding:4px 8px; background:#0f766e; color:#fff; border:none; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">最終手</button>
-                </div>
-                <input type="range" id="handJumpSlider" min="0" max="0" value="0" oninput="jumpToHand(this.value)" style="width:100%; cursor:pointer; accent-color:#0284c7;">
-            </div>
             
             <!-- 👁️ 盤面範囲・数字表示・サイズ切り替え -->
             <div class="panel-section">
@@ -601,13 +590,6 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
                         <option value="9">9路盤（入門・詰碁用）</option>
                     </select>
                 </div>
-                <div style="margin-top: 8px;">
-                    <label style="font-size: 13px; font-weight: bold; color: #333;">座標表示：</label>
-                    <select id="selectCoordMode" onchange="initBoard()" style="width: 100%; padding: 6px; border-radius: 4px; border: 1px solid #ccc; margin-top: 4px;">
-                        <option value="INTL" selected>国際式（A〜T・19〜1）</option>
-                        <option value="JP">日本式（1〜19・一〜十九）</option>
-                    </select>
-                </div>
             </div>
 
             <!-- ☖ 手番・速度調節エリア -->
@@ -619,21 +601,6 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
                         <label><input type="radio" id="colorWhite" name="stoneColor" value="W"> <b>白番</b></label>
                     </div>
                     <button id="btnResetToFirst" style="background-color: #ff9500; width: 100%; font-size: 13px; padding: 8px 10px;">🔄 現在の局面から黒1番で並べる</button>
-                    <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #cbd5e1;">
-                        <label style="font-size: 13px; font-weight: bold; color: #333;">⏱️ 自動再生の時間（スピード）：</label>
-                        <select id="selectAutoplaySpeed" onchange="if (isPlaying) { stopAutoPlay(); startAutoPlay(); }" style="width: 100%; padding: 6px; border-radius: 4px; border: 1px solid #ccc; margin-top: 4px;">
-                            <option value="500">0.5秒（高速）</option>
-                            <option value="1000">1.0秒（少し速め）</option>
-                            <option value="1500" selected>1.5秒（標準）</option>
-                            <option value="2500">2.5秒（ゆっくり）</option>
-                            <option value="4000">4.0秒（解説しながら）</option>
-                        </select>
-                    </div>
-                    <div style="margin-top: 8px; font-size: 12px; background: #fff7ed; padding: 6px 8px; border-radius: 4px; border: 1px solid #fed7aa;">
-                        <label style="cursor:pointer; font-weight:bold; color:#9a3412;">
-                            <input type="checkbox" id="chkAllowRemoveStone"> 🛠️ 石をクリックして手動で剥がす（通常はOFFで保護）
-                        </label>
-                    </div>
                 </div>
 
                 <div class="panel-section">
@@ -728,26 +695,13 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
                 }
             }
 
-            // 座標ラベル（国際式 A〜T/19〜1 または 日本式 1〜19/一〜十九）を盤面サイズに合わせて生成
-            const coordMode = document.getElementById('selectCoordMode')?.value || 'INTL';
-            const jpRows = ["一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五","十六","十七","十八","十九"];
+            // 座標ラベル（A〜T、19〜1）を盤面サイズに合わせて生成
             labelsTop.innerHTML = ''; labelsBottom.innerHTML = ''; labelsLeft.innerHTML = ''; labelsRight.innerHTML = '';
             for (let i = 0; i < boardSize; i++) {
-                const colTxt = coordMode === 'JP' ? String(i + 1) : ALL_LETTER_LABELS.at(i);
-                const rowTxt = coordMode === 'JP' ? (jpRows[i] || String(i + 1)) : String(boardSize - i);
-                let t = document.createElement('span'); t.textContent = colTxt; labelsTop.appendChild(t);
-                let b = document.createElement('span'); b.textContent = colTxt; labelsBottom.appendChild(b);
-                let l = document.createElement('span');
-                let r = document.createElement('span');
-                if (coordMode === 'JP' && rowTxt.length >= 2) {
-                    l.innerHTML = `<span style="display:inline-block;line-height:0.95;font-size:0.78em;">${rowTxt[0]}<br>${rowTxt[1]}</span>`;
-                    r.innerHTML = `<span style="display:inline-block;line-height:0.95;font-size:0.78em;">${rowTxt[0]}<br>${rowTxt[1]}</span>`;
-                } else {
-                    l.textContent = rowTxt;
-                    r.textContent = rowTxt;
-                }
-                labelsLeft.appendChild(l);
-                labelsRight.appendChild(r);
+                let t = document.createElement('span'); t.textContent = ALL_LETTER_LABELS.at(i); labelsTop.appendChild(t);
+                let b = document.createElement('span'); b.textContent = ALL_LETTER_LABELS.at(i); labelsBottom.appendChild(b);
+                let l = document.createElement('span'); l.textContent = boardSize - i; labelsLeft.appendChild(l);
+                let r = document.createElement('span'); r.textContent = boardSize - i; labelsRight.appendChild(r);
             }
             render();
         }
@@ -801,11 +755,8 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
             const backupMoves = [...moves]; // 違反手だった場合に元に戻すための控え
             if (currentHand < moves.length) { moves = moves.slice(0, currentHand); }
 
-            // すでに石がある場所をクリックした場合は、手動削除チェックがONのときだけ取り除く（誤剥がれ防止）
+            // すでに石がある場所をクリックした場合は、手動で取り除く（従来の機能も維持）
             if (existingStone) {
-                if (!document.getElementById('chkAllowRemoveStone')?.checked) {
-                    return;
-                }
                 moves.push({ x: x, y: y, color: existingStone.color, comment: "石の抜き跡", isRemove: true, isSetup: false });
             } else {
                 const color = document.querySelector('input[name="stoneColor"]:checked').value;
@@ -1093,10 +1044,6 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
             runAutoPlayStep();
         }
 
-        function getSelectedAutoplayMs() {
-            return parseInt(document.getElementById('selectAutoplaySpeed')?.value || autoplayTime || 1500, 10);
-        }
-
         function runAutoPlayStep() {
             if (!isPlaying) return;
             if (currentHand < moves.length) {
@@ -1104,7 +1051,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
                 render();
                 timerStart = Date.now();
                 updateProgressBar();
-                timerId = setTimeout(runAutoPlayStep, getSelectedAutoplayMs());
+                timerId = setTimeout(runAutoPlayStep, autoplayTime);
             } else {
                 stopAutoPlay();
             }
@@ -1123,7 +1070,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
             clearInterval(progressIntervalId);
             progressIntervalId = setInterval(() => {
                 if (!isPlaying) return;
-                const p = Math.min(((Date.now() - timerStart) / getSelectedAutoplayMs()) * 100, 100);
+                const p = Math.min(((Date.now() - timerStart) / autoplayTime) * 100, 100);
                 timerProgress.style.width = p + "%";
             }, 50);
         }
@@ -1605,38 +1552,6 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     </script>
 </body>
 </html>
-
-<script>
-function jumpToHand(val) {
-    if (typeof isPlaying !== 'undefined' && isPlaying && typeof stopAutoPlay === 'function') {
-        stopAutoPlay();
-    }
-    const maxH = Array.isArray(moves) ? moves.length : 0;
-    let n = parseInt(val, 10);
-    if (isNaN(n)) n = 0;
-    if (n < 0) n = 0;
-    if (n > maxH) n = maxH;
-    currentHand = n;
-    if (typeof render === 'function') render();
-}
-
-(function() {
-    if (typeof render === 'function') {
-        const _origRender = render;
-        render = function() {
-            _origRender.apply(this, arguments);
-            const maxH = Array.isArray(moves) ? moves.length : 0;
-            const sl = document.getElementById('handJumpSlider');
-            const inp = document.getElementById('handJumpInput');
-            const lbl = document.getElementById('handJumpMaxLabel');
-            if (sl) { sl.max = maxH; sl.value = currentHand; }
-            if (inp && document.activeElement !== inp) { inp.max = maxH; inp.value = currentHand; }
-            if (lbl) { lbl.textContent = `/ ${maxH}手`; }
-        };
-        render();
-    }
-})();
-</script>
 </body>
 </html>
 
