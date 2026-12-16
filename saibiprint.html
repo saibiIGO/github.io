@@ -300,7 +300,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
         <button type="button" class="btn btn-blue" onclick="document.getElementById('sgfFileInput').click()">
             📂 SGF棋譜ファイルを開く
         </button>
-        <input type="file" id="sgfFileInput" accept=".sgf,.txt,text/plain,*/*" style="display:none;" onchange="handleDirectFileSelect(this)">
+        <input type="file" id="sgfFileInput" style="display:none;" onchange="handleDirectFileSelect(this)">
         <button type="button" class="btn" style="background:#b45309;" onclick="location.href='./index.html'">
             🏯 トップページへ移動
         </button>
