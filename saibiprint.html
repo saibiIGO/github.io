@@ -512,6 +512,9 @@ function loadSgfContent(sgfText, fallbackName, skipSaveHistory) {
             const guessedDir = fallbackName.startsWith("KaTrain_") ? "/home/kazuo/sgfout/" : "選択フォルダ/";
             pathLbl.textContent = "📄 読込元：" + guessedDir + fallbackName;
         }
+        const _pb = (blackName || "黒番").replace(/[\\/:*?"<>|]/g, "_");
+        const _pw = (whiteName || "白番").replace(/[\\/:*?"<>|]/g, "_");
+        document.title = `${_pb}_vs_${_pw}`;
         recalculateAndRender();
     } catch (err) { alert("読み込みエラー：" + err.message); }
 }
