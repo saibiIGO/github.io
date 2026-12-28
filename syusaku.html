@@ -9,6 +9,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="才美プリント">
 <link rel="apple-touch-icon" href="icon.svg">
+
+           <button type="button" onclick="location.href='./index.html'"  style="flex: 0 0 auto; background-color: #e83e8c; color: white; border: none; padding: 10px 12px; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; white-space: nowrap;">
+                🏠 トップページへ戻る
+            </button>
+
 <script>
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
@@ -27,11 +32,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     <span style="display: inline-block; width: 8px; height: 8px; background: #fff; border: 1px solid #003366; border-radius: 50%; margin-right: 5px;"></span>
     受講者数：<strong id="count" style="margin: 0 2px; font-size: 13px;">...</strong>名
 </span>
-    <!-- フッター部分（トップに戻るリンクなど） -->
-    <footer style="margin-top: 50px; text-align: center; border-top: 1px solid #ddd; padding-top: 20px;">
-        <a href="index.html" style="color: #b35900; text-decoration: none; font-weight: bold;">← トップページに戻る</a>
-        <p style="font-size: 12px; color: #999; margin-top: 15px;">&copy; 因島鏡浦の歴史訪問</p>
-    </footer>
+ 
         <p style="color: #666; margin-top: 0; font-size: 16px;">解き明かされる囲碁史の新事実</p>
 
         <div style="text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 4px; margin-top: 20px; background-color: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
